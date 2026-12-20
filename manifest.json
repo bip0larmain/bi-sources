@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "einschalten-sources",
   "name": "Einschalten",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "updatedAt": "2026-12-20",
   "sources": [
     {
@@ -11,7 +11,7 @@
       "version": "1.0.0",
       "kind": "movie",
       "baseUrl": "https://einschalten.in/",
-      "icon": "assets/einschalten.png",
+      "icon": "assets/einschalten.webp",
       "darkText": false,
       "imagePolicy": {
         "rewrites": [
