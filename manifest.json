@@ -1,0 +1,202 @@
+{
+  "schemaVersion": 1,
+  "id": "einschalten-sources",
+  "name": "Einschalten",
+  "version": "1.0.0",
+  "updatedAt": "2026-12-20",
+  "sources": [
+    {
+      "id": "einschalten",
+      "name": "Einschalten",
+      "version": "1.0.0",
+      "kind": "movie",
+      "baseUrl": "https://einschalten.in/",
+      "icon": "assets/einschalten.png",
+      "darkText": false,
+      "imagePolicy": {
+        "rewrites": [
+          {
+            "regex": "einschalten\\.in/(?!api/)",
+            "replace": "einschalten.in/api/image/poster/"
+          }
+        ]
+      },
+      "idRules": {
+        "genre": {
+          "type": "lastSegment"
+        }
+      },
+      "home": {
+        "request": {
+          "url": "${baseUrl}api/movies",
+          "query": {
+            "order": "new",
+            "pageNumber": "1"
+          },
+          "headers": {
+            "Accept": "application/json"
+          }
+        },
+        "jsonRows": [
+          {
+            "title": {
+              "constant": "Neue Filme"
+            },
+            "itemsPath": "data",
+            "map": {
+              "id": {
+                "jsonPath": "id"
+              },
+              "title": [
+                {
+                  "jsonPath": "title"
+                }
+              ],
+              "poster": {
+                "jsonPath": "posterPath"
+              }
+            }
+          },
+          {
+            "request": {
+              "url": "${baseUrl}api/movies",
+              "query": {
+                "order": "added",
+                "pageNumber": "1"
+              },
+              "headers": {
+                "Accept": "application/json"
+              }
+            },
+            "title": {
+              "constant": "Zuletzt hinzugefügte Filme"
+            },
+            "itemsPath": "data",
+            "map": {
+              "id": {
+                "jsonPath": "id"
+              },
+              "title": [
+                {
+                  "jsonPath": "title"
+                }
+              ],
+              "poster": {
+                "jsonPath": "posterPath"
+              }
+            }
+          }
+        ]
+      },
+      "genres": {
+        "request": {
+          "url": "${baseUrl}genres"
+        },
+        "itemSelector": "a[href^=/genres/]",
+        "id": {
+          "attr": "href",
+          "rule": "genre"
+        },
+        "name": {
+          "attr": "text"
+        },
+        "nameFallbackFromIdSlug": true
+      },
+      "genre": {
+        "request": {
+          "url": "${baseUrl}api/movies",
+          "query": {
+            "genreId": "${genreId}"
+          },
+          "headers": {
+            "Accept": "application/json"
+          }
+        },
+        "pagination": {
+          "param": "pageNumber",
+          "start": 1
+        },
+        "json": {
+          "arrayPath": "data",
+          "map": {
+            "id": {
+              "jsonPath": "id"
+            },
+            "title": [
+              {
+                "jsonPath": "title"
+              }
+            ],
+            "poster": {
+              "jsonPath": "posterPath"
+            }
+          },
+          "hasMorePath": "pagination.hasMore"
+        }
+      },
+      "details": {
+        "request": {
+          "url": "${baseUrl}api/movies/${media.id}",
+          "headers": {
+            "Accept": "application/json"
+          }
+        },
+        "title": [
+          {
+            "jsonPath": "title"
+          }
+        ],
+        "overview": [
+          {
+            "jsonPath": "overview"
+          }
+        ],
+        "year": [
+          {
+            "jsonPath": "releaseDate",
+            "regex": "(19|20)\\d{2}"
+          }
+        ],
+        "rating": {
+          "jsonPath": "voteAverage"
+        },
+        "genres": {
+          "json": {
+            "jsonPath": "genres.*.name"
+          }
+        },
+        "posterFallbackValue": {
+          "jsonPath": "posterPath"
+        },
+        "isMovie": true
+      },
+      "servers": {
+        "pageIdMode": "media",
+        "request": {
+          "url": "${baseUrl}api/movies/${media.id}/watch",
+          "headers": {
+            "Accept": "application/json"
+          }
+        },
+        "itemSelector": "body",
+        "itemFields": {
+          "playUrl": {
+            "attr": "text",
+            "regex": "\"streamUrl\"\\s*:\\s*\"([^\"]+)\"",
+            "group": 1
+          },
+          "provider": {
+            "constant": "Vide0"
+          },
+          "language": {
+            "constant": "Deutsch"
+          },
+          "defaultProvider": "Hoster"
+        }
+      },
+      "resolve": {
+        "type": "hoster"
+      }
+    }
+  ]
+}
