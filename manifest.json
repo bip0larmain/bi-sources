@@ -201,7 +201,7 @@
     {
       "id": "kinogo",
       "name": "Kinogo",
-      "version": "0.1.0",
+      "version": "1.0.0",
       "kind": "movie",
       "language": "ru",
       "icon": "assets/kinogo.webp",
