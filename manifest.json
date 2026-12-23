@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "bi-sources",
-  "name": "Einschalten",
+  "name": "bi-sources",
   "version": "1.0.1",
   "updatedAt": "2026-12-20",
   "sources": [
