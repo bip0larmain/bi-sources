@@ -298,9 +298,9 @@
       "servers": {
         "pageIdMode": "media",
         "request": { "url": "${baseUrl}${media.id}" },
-        "itemSelector": "iframe[data-src^=https://cinemar.cc/embed/], iframe[src^=https://cinemar.cc/embed/]",
+        "itemSelector": "ul.kg-video-tabs li[data-src], iframe[data-src^=https://cinemar.cc/embed/], iframe[src^=https://cinemar.cc/embed/]",
         "itemFields": {
-          "playUrl": { "context": "doc", "css": "link[rel=canonical]", "attr": "href" },
+          "playUrl": { "attr": "data-src" },
           "provider": { "constant": "Cinemar" },
           "language": { "constant": "Русский" }
         }
