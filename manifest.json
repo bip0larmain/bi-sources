@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "id": "bi-sources",
-  "name": "bi-sources",
-  "version": "1.0.2",
-  "updatedAt": "2026-12-20",
+  "id": "bi-source",
+  "name": "bi-fused sources (Einschalten + Kinogo)",
+  "version": "1.2.1",
+  "updatedAt": "2026-12-23",
   "sources": [
     {
       "id": "einschalten",
@@ -196,6 +196,120 @@
       },
       "resolve": {
         "type": "hoster"
+      }
+    },
+    {
+      "id": "kinogo",
+      "name": "Kinogo",
+      "version": "0.1.0",
+      "kind": "movie",
+      "language": "ru",
+      "icon": "assets/kinogo.webp",
+      "darkText": false,
+      "baseUrl": "https://kinogo.biz/",
+      "idRules": { "media": { "type": "fullPath" }, "genre": { "type": "fullPath" } },
+      "mediaMap": {
+        "anchorSelector": ".shortstory__title a[href], .article__title a[href]",
+        "title": [{ "context": "anchor", "attr": "text" }],
+        "poster": { "sources": [{ "selector": ".shortstory__poster img, .article__poster img" }] }
+      },
+      "home": {
+        "request": { "url": "${baseUrl}" },
+        "rows": [
+          {
+            "containerSelector": "body",
+            "title": { "fallback": "В центре внимания" },
+            "itemSelector": "a.carousel__item[href], a.topnews__item[href]",
+            "mediaMap": {
+              "title": [{ "attr": "title" }],
+              "poster": { "sources": [{ "selector": "img" }] }
+            }
+          },
+          {
+            "containerSelector": "body",
+            "title": { "fallback": "Новинки" },
+            "itemSelector": ".shortstory, .article--short"
+          },
+          {
+            "containerSelector": "body",
+            "title": { "fallback": "Новинки кино" },
+            "request": { "url": "${baseUrl}v1new/" },
+            "itemSelector": ".shortstory, .article--short"
+          },
+          {
+            "containerSelector": "body",
+            "title": { "fallback": "Фильмы" },
+            "request": { "url": "${baseUrl}filmy/" },
+            "itemSelector": ".shortstory, .article--short"
+          },
+          {
+            "containerSelector": "body",
+            "title": { "fallback": "Сериалы" },
+            "request": { "url": "${baseUrl}serialy/" },
+            "itemSelector": ".shortstory, .article--short"
+          },
+          {
+            "containerSelector": "body",
+            "title": { "fallback": "Топ фильмов" },
+            "request": { "url": "${baseUrl}top-filmy/" },
+            "itemSelector": "a.topitem",
+            "mediaMap": {
+              "title": [{ "css": "h2.topitem-title" }],
+              "poster": { "sources": [{ "selector": "img.topitem-image" }] }
+            }
+          }
+        ]
+      },
+      "search": {
+        "sources": [{
+          "type": "html",
+          "request": {
+            "url": "${baseUrl}index.php",
+            "query": { "do": "search", "subaction": "search", "story": "${query}" }
+          },
+          "itemSelector": ".shortstory, .article--short"
+        }]
+      },
+      "genres": {
+        "itemSelector": "a.sidemenu__item.left[href^=/], .nav__flex a.nav__item[href^=/]:not([href*=/xfsearch/])",
+        "id": { "attr": "href", "rule": "genre" },
+        "name": { "attr": "ownText" }
+      },
+      "genre": {
+        "request": { "url": "${baseUrl}${genreId}/" },
+        "itemSelector": ".shortstory, .article--short",
+        "pagination": {
+          "param": "cstart",
+          "start": 1,
+          "nextSelector": ".bot-navigation a[href]:containsOwn(Позже)"
+        }
+      },
+      "details": {
+        "request": { "url": "${baseUrl}${media.id}" },
+        "title": [{ "css": "h1" }],
+        "overview": [{ "css": ".description__block" }],
+        "poster": { "sources": [{ "selector": ".movie_poster img" }] },
+        "year": [{ "css": ".m_info a[href*=/year-teg-xfsearch/]", "regex": "(?:19|20)[0-9]{2}" }],
+        "rating": { "css": ".rate.imdb", "regex": "[0-9]+(?:[.,][0-9]+)?", "transform": "replaceCommaDot" },
+        "genres": { "selectors": [".m_info div:has(> b:contains(Жанры)) a"] },
+        "cast": [{ "selector": ".cast-name", "take": 12 }],
+        "isMovie": true
+      },
+      "servers": {
+        "pageIdMode": "media",
+        "request": { "url": "${baseUrl}${media.id}" },
+        "itemSelector": "iframe[data-src^=https://cinemar.cc/embed/], iframe[src^=https://cinemar.cc/embed/]",
+        "itemFields": {
+          "playUrl": { "context": "doc", "css": "link[rel=canonical]", "attr": "href" },
+          "provider": { "constant": "Cinemar" },
+          "language": { "constant": "Русский" }
+        }
+      },
+      "resolve": {
+        "type": "hoster",
+        "referer": "${baseUrl}${server.refererPath}",
+        "webFallbackHosts": ["kinogo.biz"],
+        "scrollToSelector": ".kg-video-container"
       }
     }
   ]
